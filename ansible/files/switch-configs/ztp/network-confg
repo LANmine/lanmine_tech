@@ -1,0 +1,44 @@
+
+hostname mgmt-sw-01
+
+enable secret <REDACTED-enable-secret>
+
+ip domain-name hl0.dev
+
+vlan 99
+  name MGMT
+
+interface Vlan99
+  description Management Interface
+  ip address 10.0.99.101 255.255.255.0
+  no shutdown
+
+ip default-gateway 10.0.99.1
+ip name-server 10.0.99.1
+
+username ansible privilege 15 secret <REDACTED-ansible-password>
+username localadmin privilege 15 secret <REDACTED-ansible-password>
+
+crypto key generate rsa modulus 2048
+
+ip ssh version 2
+
+line vty 0 15
+  login local
+  transport input ssh
+
+snmp-server user ansible network-admin v3 auth sha <REDACTED-snmp-auth> priv aes 128 <REDACTED-snmp-priv>
+
+logging host 10.0.99.20
+
+ntp server 10.0.99.1
+
+
+banner motd ^
+****************************************************
+* ZTP Bootstrap Applied - Awaiting Full Config   *
+* Managed by Ansible - Do Not Manually Configure *
+****************************************************
+^
+
+end
