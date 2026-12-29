@@ -23,9 +23,9 @@ Permission denied (publickey,keyboard-interactive,password)
 
 **Expected Configuration:**
 ```
-username ansible privilege 15 secret <REDACTED-ansible-password>
-username localadmin privilege 15 secret <REDACTED-ansible-password>
-enable secret <REDACTED-enable-secret>
+username ansible privilege 15 secret <from Vault: ansible_password>
+username localadmin privilege 15 secret <from Vault: ansible_password>
+enable secret <from Vault: enable_secret>
 ```
 
 ## Possible Causes
@@ -60,9 +60,9 @@ enable secret <REDACTED-enable-secret>
 3. Reset password if needed:
    ```
    conf t
-   username ansible privilege 15 secret <REDACTED-ansible-password>
-   username localadmin privilege 15 secret <REDACTED-ansible-password>
-   enable secret <REDACTED-enable-secret>
+   username ansible privilege 15 secret <from Vault: ansible_password>
+   username localadmin privilege 15 secret <from Vault: ansible_password>
+   enable secret <from Vault: enable_secret>
    end
    write memory
    ```

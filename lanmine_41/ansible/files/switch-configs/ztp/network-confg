@@ -1,7 +1,10 @@
 
 hostname mgmt-sw-01
 
-enable secret <REDACTED-enable-secret>
+! NOTE: Secrets below are rendered from Vault (secret/infrastructure/switches/global)
+! via ansible/templates/switches/ztp-bootstrap.j2 at provision time.
+! Do NOT commit real credentials here — placeholders only.
+enable secret <REDACTED>
 
 ip domain-name hl0.dev
 
@@ -16,8 +19,8 @@ interface Vlan99
 ip default-gateway 10.0.99.1
 ip name-server 10.0.99.1
 
-username ansible privilege 15 secret <REDACTED-ansible-password>
-username localadmin privilege 15 secret <REDACTED-ansible-password>
+username ansible privilege 15 secret <REDACTED>
+username localadmin privilege 15 secret <REDACTED>
 
 crypto key generate rsa modulus 2048
 
@@ -27,7 +30,7 @@ line vty 0 15
   login local
   transport input ssh
 
-snmp-server user ansible network-admin v3 auth sha <REDACTED-snmp-auth> priv aes 128 <REDACTED-snmp-priv>
+snmp-server user ansible network-admin v3 auth sha <REDACTED> priv aes 128 <REDACTED>
 
 logging host 10.0.99.20
 

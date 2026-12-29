@@ -8,11 +8,17 @@
 - Current credentials working in Vault
 - Backup of current configuration
 
-## Generated Credentials
+## Generate Credentials
+
+Generate fresh, random credentials at rotation time — never hard-code or paste
+real values into this document (see "Never hardcode secrets" in CLAUDE.md). Export
+them into the shell for the steps below:
 
 ```bash
-NEW_PASSWORD="<REDACTED-password>"
-NEW_ENABLE="<REDACTED-enable>"
+export NEW_PASSWORD="$(openssl rand -base64 32)"
+export NEW_ENABLE="$(openssl rand -base64 32)"
+export NEW_SNMP_AUTH="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 32)"
+export NEW_SNMP_PRIV="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 32)"
 ```
 
 ## Step 1: Configure Switch
@@ -23,8 +29,8 @@ NEW_ENABLE="<REDACTED-enable>"
   hosts: mgmt-sw-01
   gather_facts: no
   vars:
-    new_password: "<REDACTED-password>"
-    new_enable: "<REDACTED-enable>"
+    new_password: "{{ lookup('env', 'NEW_PASSWORD') }}"
+    new_enable: "{{ lookup('env', 'NEW_ENABLE') }}"
   tasks:
     - name: Update admin password
       cisco.ios.ios_config:
@@ -46,18 +52,18 @@ export VAULT_ADDR="https://vault-01.lionfish-caiman.ts.net:8200"
 
 vault kv put secret/infrastructure/switches/global \
   ansible_user=admin \
-  ansible_password="<REDACTED-password>" \
-  enable_secret="<REDACTED-enable>" \
-  snmp_v3_auth_pass=<REDACTED-snmp-auth> \
-  snmp_v3_priv_pass=<REDACTED-snmp-priv>
+  ansible_password="$NEW_PASSWORD" \
+  enable_secret="$NEW_ENABLE" \
+  snmp_v3_auth_pass="$NEW_SNMP_AUTH" \
+  snmp_v3_priv_pass="$NEW_SNMP_PRIV"
 ```
 
 ## Step 3: Update Oxidized Secrets
 
 ```bash
 kubectl patch secret oxidized-secrets -n oxidized --type=json -p='[
-  {"op": "replace", "path": "/data/ios_password", "value": "'$(echo -n "<REDACTED-password>" | base64 -w0)'"},
-  {"op": "replace", "path": "/data/ios_enable_password", "value": "'$(echo -n "<REDACTED-enable>" | base64 -w0)'"}
+  {"op": "replace", "path": "/data/ios_password", "value": "'$(echo -n "$NEW_PASSWORD" | base64 -w0)'"},
+  {"op": "replace", "path": "/data/ios_enable_password", "value": "'$(echo -n "$NEW_ENABLE" | base64 -w0)'"}
 ]'
 
 # Restart Oxidized to pick up new credentials
